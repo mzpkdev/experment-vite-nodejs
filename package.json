@@ -3,6 +3,57 @@
   "version": "1.0.0",
   "type": "module",
   "description": "Node.js project using Vite's createViteRuntime for development",
+  "main": "./dist/cjs/cli/main.cjs",
+  "module": "./dist/esm/cli/main.js",
+  "types": "./dist/types/cli/main.d.ts",
+  "bin": {
+    "vite-nodejs-test": "./dist/esm/cli/main.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/types/cli/main.d.ts",
+        "default": "./dist/esm/cli/main.js"
+      },
+      "require": {
+        "types": "./dist/types/cli/main.d.ts",
+        "default": "./dist/cjs/cli/main.cjs"
+      }
+    },
+    "./cli": {
+      "import": {
+        "types": "./dist/types/cli/main.d.ts",
+        "default": "./dist/esm/cli/main.js"
+      },
+      "require": {
+        "types": "./dist/types/cli/main.d.ts",
+        "default": "./dist/cjs/cli/main.cjs"
+      }
+    },
+    "./server": {
+      "import": {
+        "types": "./dist/types/server/dev-server.d.ts",
+        "default": "./dist/esm/server/dev-server.js"
+      },
+      "require": {
+        "types": "./dist/types/server/dev-server.d.ts",
+        "default": "./dist/cjs/server/dev-server.cjs"
+      }
+    },
+    "./utils/formatter": {
+      "import": {
+        "types": "./dist/types/utils/formatter.d.ts",
+        "default": "./dist/esm/utils/formatter.js"
+      },
+      "require": {
+        "types": "./dist/types/utils/formatter.d.ts",
+        "default": "./dist/cjs/utils/formatter.cjs"
+      }
+    }
+  },
   "scripts": {
     "dev:cli": "node scripts/run-dev.js cli",
     "dev:server": "node scripts/run-dev.js server",

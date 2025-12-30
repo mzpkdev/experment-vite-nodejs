@@ -80,19 +80,43 @@ export default defineConfig({
         return true;
       },
       
-      output: {
-        format: 'es',
-        // Preserve the file structure
-        preserveModules: true,
-        // Base directory for preserved modules
-        preserveModulesRoot: 'src',
-        // Entry file naming
-        entryFileNames: '[name].js',
-        // Chunk file naming (for shared code)
-        chunkFileNames: 'chunks/[name]-[hash].js',
-        // Asset file naming
-        assetFileNames: 'assets/[name]-[hash][extname]',
-      },
+      // Multiple outputs: ESM and CJS
+      output: [
+        // ESM format
+        {
+          format: 'es',
+          // Preserve the file structure
+          preserveModules: true,
+          // Base directory for preserved modules
+          preserveModulesRoot: 'src',
+          // Entry file naming
+          entryFileNames: '[name].js',
+          // Chunk file naming (for shared code)
+          chunkFileNames: 'chunks/[name]-[hash].js',
+          // Asset file naming
+          assetFileNames: 'assets/[name]-[hash][extname]',
+          // Output directory for ESM
+          dir: 'dist/esm',
+        },
+        // CJS format
+        {
+          format: 'cjs',
+          // Preserve the file structure
+          preserveModules: true,
+          // Base directory for preserved modules
+          preserveModulesRoot: 'src',
+          // Entry file naming
+          entryFileNames: '[name].cjs',
+          // Chunk file naming (for shared code)
+          chunkFileNames: 'chunks/[name]-[hash].cjs',
+          // Asset file naming
+          assetFileNames: 'assets/[name]-[hash][extname]',
+          // Output directory for CJS
+          dir: 'dist/cjs',
+          // CJS interop for proper default export handling
+          interop: 'auto',
+        },
+      ],
     },
   },
   
@@ -102,12 +126,14 @@ export default defineConfig({
     // Only runs during build, not during dev mode
     {
       ...dts({
-        outDir: 'dist',
+        outDir: 'dist/types',
         include: ['src/**/*.ts'],
         exclude: ['src/**/*.test.ts', 'tests/**/*'],
         copyDtsFiles: false,
         entryRoot: 'src',
         logLevel: 'error', // Only show errors, suppress warnings
+        // Preserve module structure to match source
+        rollupTypes: false,
       }),
       apply: 'build', // Only run during build, not dev
     },

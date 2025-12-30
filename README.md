@@ -64,9 +64,14 @@ npm run build
 Run production build:
 ```bash
 # After building, run the compiled JavaScript directly:
-node dist/cli/main.js
-# or
-node dist/server/dev-server.js
+
+# ESM format
+node dist/esm/cli/main.js
+node dist/esm/server/dev-server.js
+
+# CJS format
+node dist/cjs/cli/main.cjs
+node dist/cjs/server/dev-server.cjs
 ```
 
 Type check without building:
@@ -89,6 +94,28 @@ vite-nodejs-test/
 │   └── run-dev.js                # Vite runtime executor (JavaScript bootstrap)
 ├── tests/
 │   └── example.test.ts           # Vitest test file
+├── dist/                          # Build output (generated)
+│   ├── esm/                      # ESM format (.js)
+│   │   ├── cli/
+│   │   │   └── main.js
+│   │   ├── server/
+│   │   │   └── dev-server.js
+│   │   └── utils/
+│   │       └── formatter.js
+│   ├── cjs/                      # CJS format (.cjs)
+│   │   ├── cli/
+│   │   │   └── main.cjs
+│   │   ├── server/
+│   │   │   └── dev-server.cjs
+│   │   └── utils/
+│   │       └── formatter.cjs
+│   └── types/                    # TypeScript declarations
+│       ├── cli/
+│       │   └── main.d.ts
+│       ├── server/
+│       │   └── dev-server.d.ts
+│       └── utils/
+│           └── formatter.d.ts
 ├── vite.config.ts                # Vite Node.js configuration
 ├── tsconfig.json                  # TypeScript configuration
 ├── package.json                  # Dependencies and scripts
@@ -107,9 +134,11 @@ vite-nodejs-test/
 
 ### Production Mode
 
-1. `npm run build` compiles TypeScript to JavaScript
+1. `npm run build` compiles TypeScript to JavaScript in both ESM and CJS formats
 2. Path aliases resolved using Vite's build process
-3. Run compiled JavaScript with Node.js: `node dist/cli/main.js` or `node dist/server/dev-server.js`
+3. Run compiled JavaScript with Node.js:
+   - ESM: `node dist/esm/cli/main.js` or `node dist/esm/server/dev-server.js`
+   - CJS: `node dist/cjs/cli/main.cjs` or `node dist/cjs/server/dev-server.cjs`
 4. No Vite runtime in production (faster, smaller)
 
 ## 🔑 Key Concepts
@@ -156,11 +185,90 @@ vite-nodejs-test/
 |--------|-------------|------------|
 | **Execution** | Vite runtime | Native Node.js |
 | **TypeScript** | On-the-fly transform | Pre-compiled |
-| **Modules** | ESM with HMR | ESM or CommonJS |
+| **Modules** | ESM with HMR | ESM and CommonJS (dual format) |
 | **Dependencies** | Dev dependencies | Minimal runtime deps |
 | **Build Step** | None | `npm run build` |
 | **Performance** | Optimized for DX | Optimized for speed |
 | **Memory** | Higher (dev server) | Lower (no transforms) |
+
+## 📦 Dual Format Build
+
+This project builds both ESM (ECMAScript Modules) and CJS (CommonJS) formats simultaneously, enabling compatibility with both modern ESM and legacy CommonJS environments.
+
+### Why Dual Format?
+
+- **ESM**: Modern standard, tree-shakeable, better for bundlers
+- **CJS**: Legacy compatibility, works in older Node.js projects
+- **Single Build**: Both formats generated in one build pass
+
+### Build Output Structure
+
+After running `npm run build`, the `dist/` directory contains:
+
+```
+dist/
+├── esm/              # ESM format (.js files)
+│   ├── cli/
+│   │   └── main.js
+│   ├── server/
+│   │   └── dev-server.js
+│   └── utils/
+│       └── formatter.js
+├── cjs/              # CJS format (.cjs files)
+│   ├── cli/
+│   │   └── main.cjs
+│   ├── server/
+│   │   └── dev-server.cjs
+│   └── utils/
+│       └── formatter.cjs
+└── types/            # TypeScript declarations (.d.ts files)
+    ├── cli/
+    │   └── main.d.ts
+    ├── server/
+    │   └── dev-server.d.ts
+    └── utils/
+        └── formatter.d.ts
+```
+
+### Usage as a Library
+
+**ESM consumers:**
+```javascript
+import cli from 'vite-nodejs-test/cli';
+import server from 'vite-nodejs-test/server';
+import { formatMessage } from 'vite-nodejs-test/utils/formatter';
+```
+
+**CJS consumers:**
+```javascript
+const cli = require('vite-nodejs-test/cli');
+const server = require('vite-nodejs-test/server');
+const { formatMessage } = require('vite-nodejs-test/utils/formatter');
+```
+
+Both import styles have full TypeScript support with proper declaration files.
+
+### Usage as CLI Tool
+
+After installing globally:
+```bash
+npm install -g vite-nodejs-test
+vite-nodejs-test
+```
+
+Or run directly:
+```bash
+node dist/esm/cli/main.js
+node dist/cjs/cli/main.cjs
+```
+
+### Technical Details
+
+- **Module Preservation**: `preserveModules: true` keeps `utils/formatter` as a separate file in both formats (not inlined)
+- **Path Aliases**: `@/utils/formatter.js` is resolved to relative imports during build
+- **Hashbang Preservation**: `#!/usr/bin/env node` is automatically preserved in both CLI outputs
+- **Type Declarations**: Generated once to `dist/types/` and shared between formats
+- **Source Maps**: Generated for both formats (`.js.map` and `.cjs.map`)
 
 ## 🔧 Configuration
 
